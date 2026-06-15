@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>htek · Sales Script</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg:        #060d1a;
+      --surface:   #0f1a2e;
+      --surface2:  #162035;
+      --border:    #1e3a5f;
+      --cyan:      #06b6d4;
+      --cyan-dk:   #0891b2;
+      --green:     #10b981;
+      --amber:     #f59e0b;
+      --purple:    #818cf8;
+      --text:      #f1f5f9;
+      --muted:     #94a3b8;
+      --dim:       #64748b;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      min-height: 100vh;
+      padding: 16px 16px 60px;
+    }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      padding: 20px 0 20px;
+      position: relative;
+    }
+    .logo {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 4px;
+    }
+    .header h1 {
+      font-size: 22px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #f1f5f9, var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .header .sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .new-call-btn {
+      position: absolute;
+      right: 0;
+      top: 22px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .new-call-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    /* ── Commission bar ── */
+    .commission-bar {
+      max-width: 600px;
+      margin: 0 auto 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .commission-bar .lbl {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--dim);
+      margin-bottom: 2px;
+    }
+    .commission-bar .amt {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--green);
+      letter-spacing: -1px;
+    }
+    .commission-bar .stats {
+      text-align: right;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    /* ── Progress track ── */
+    .progress-track {
+      display: flex;
+      max-width: 600px;
+      margin: 0 auto 20px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .prog-step {
+      flex: 1;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--dim);
+      padding: 9px 4px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      transition: all 0.3s;
+    }
+    .prog-step:last-child { border-right: none; }
+    .prog-step.active { color: var(--cyan); background: rgba(6,182,212,0.08); }
+    .prog-step.done   { color: var(--green); background: rgba(16,185,129,0.06); }
+
+    /* ── Card ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 20px;
+      max-width: 600px;
+      margin: 0 auto;
+      animation: fadeUp 0.28s ease both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0);    }
+    }
+
+    .back-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: transparent;
+      border: none;
+      color: var(--dim);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 0 0 12px;
+      transition: color 0.2s;
+    }
+    .back-btn:hover { color: var(--muted); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 14px;
+    }
+    .badge.opening  { color: var(--cyan);   border-color: rgba(6,182,212,0.4);   }
+    .badge.pitch    { color: var(--purple);  border-color: rgba(129,140,248,0.4); }
+    .badge.close    { color: var(--green);   border-color: rgba(16,185,129,0.4);  }
+    .badge.objection{ color: var(--amber);   border-color: rgba(245,158,11,0.4);  }
+    .badge.callback { color: var(--amber);   border-color: rgba(245,158,11,0.4);  }
+
+    .card h2 {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 18px;
+      line-height: 1.3;
+    }
+
+    /* ── Script box ── */
+    .script-box {
+      background: var(--surface2);
+      border-left: 3px solid var(--cyan);
+      border-radius: 0 12px 12px 0;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+    .script-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--cyan);
+      margin-bottom: 10px;
+    }
+    .script-text {
+      font-size: 16px;
+      line-height: 1.75;
+      color: var(--text);
+    }
+    .hl { color: var(--cyan); font-weight: 700; }
+
+    /* ── Tip box ── */
+    .tip-box {
+      background: rgba(245,158,11,0.07);
+      border: 1px solid rgba(245,158,11,0.2);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: #fbbf24;
+      line-height: 1.55;
+    }
+
+    /* ── Response buttons ── */
+    .resp-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--dim);
+      margin-bottom: 10px;
+    }
+    .responses { display: flex; flex-direction: column; gap: 10px; }
+
+    .resp-btn {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 12px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      line-height: 1.35;
+      transition: all 0.18s;
+    }
+    .resp-btn .ic { font-size: 20px; flex-shrink: 0; }
+    .resp-btn.positive  { background: rgba(16,185,129,0.10); border: 1px solid rgba(16,185,129,0.28); color: #6ee7b7; }
+    .resp-btn.negative  { background: rgba(100,116,139,0.10); border: 1px solid rgba(100,116,139,0.22); color: var(--muted); }
+    .resp-btn.objection { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.25); color: #fbbf24; }
+
+    .resp-btn:hover { transform: translateX(5px); filter: brightness(1.12); }
+
+    /* ── Form ── */
+    .form-grid { display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px; }
+    .fg label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .fg input, .fg textarea, .fg select {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 14px;
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+      font-family: inherit;
+    }
+    .fg input:focus, .fg textarea:focus, .fg select:focus { border-color: var(--cyan); }
+    .fg textarea { resize: vertical; min-height: 80px; }
+    .fg select option { background: #0f1a2e; }
+
+    /* ── Action buttons ── */
+    .act-btn {
+      width: 100%;
+      padding: 15px;
+      border-radius: 12px;
+      border: none;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 10px;
+      font-family: inherit;
+    }
+    .act-btn.primary   { background: var(--cyan); color: #000; }
+    .act-btn.primary:hover { background: var(--cyan-dk); transform: translateY(-1px); }
+    .act-btn.success   { background: var(--green); color: #000; }
+    .act-btn.success:hover { opacity: 0.9; transform: translateY(-1px); }
+    .act-btn.secondary { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+    .act-btn.secondary:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    /* ── Done banner ── */
+    .done-banner {
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      margin-top: 16px;
+      margin-bottom: 16px;
+    }
+    .done-banner.bad  { background: rgba(100,116,139,0.1); border: 1px solid rgba(100,116,139,0.25); }
+    .done-banner.good { background: rgba(16,185,129,0.1);  border: 1px solid rgba(16,185,129,0.3);  }
+    .done-banner .icon { font-size: 40px; margin-bottom: 10px; }
+    .done-banner .msg  { font-size: 14px; color: var(--muted); line-height: 1.6; }
+    .done-banner.good .msg { color: #6ee7b7; }
+
+    /* ── Divider ── */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 20px 0;
+    }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: var(--green);
+      color: #000;
+      padding: 12px 26px;
+      border-radius: 100px;
+      font-size: 14px;
+      font-weight: 800;
+      transition: transform 0.3s ease;
+      z-index: 999;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ── Mobile tweaks ── */
+    @media (max-width: 400px) {
+      .script-text { font-size: 15px; }
+      .card h2 { font-size: 17px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <div class="logo">htek</div>
+  <h1>Sales Call Script</h1>
+  <div class="sub">For Stephanie — follow the script, click the response</div>
+  <button class="new-call-btn" onclick="newCall()">↺ New Call</button>
+</div>
+
+<!-- Commission tracker -->
+<div class="commission-bar">
+  <div>
+    <div class="lbl">Your Commission Today</div>
+    <div class="amt" id="commission-display">$0</div>
+  </div>
+  <div class="stats">
+    <div id="calls-display">0 calls today</div>
+    <div id="signups-display">0 sign-ups</div>
+  </div>
+</div>
+
+<!-- Progress -->
+<div class="progress-track" id="progress-track">
+  <div class="prog-step active" data-p="opening">Opener</div>
+  <div class="prog-step"        data-p="pitch">Pitch</div>
+  <div class="prog-step"        data-p="close">Close</div>
+  <div class="prog-step"        data-p="done">Done</div>
+</div>
+
+<!-- Card container -->
+<div id="card-container"></div>
+
+<!-- Toast -->
+<div class="toast" id="toast">✓ Copied!</div>
+
+<script>
+// ─────────────────────────────────────────────
+//  SCRIPT DATA
+// ─────────────────────────────────────────────
+const STEPS = {
+
+  opening: {
+    phase: 'opening', badge: 'opening',
+    title: 'Opening the Call',
+    script: `Hi, is this <span class="hl">[Business Name]</span>?<br><br>
+Hi! My name is <span class="hl">Stephanie</span>, and I'm reaching out because I noticed your business could really benefit from an updated online presence.<br><br>
+I have a friend who helps local Houston businesses build modern websites and AI systems that actually bring in new customers — not just a pretty page. Do you have just <span class="hl">a couple of minutes</span>?`,
+    tip: '💡 Smile — they can hear it. Be warm and calm, not salesy. Pause after the last question and wait.',
+    responses: [
+      { label: 'Yes, go ahead',                              icon: '✅', style: 'positive',  next: 'pitch' },
+      { label: 'Not interested',                             icon: '🙅', style: 'negative',  next: 'polite-close' },
+      { label: "Who is this? / How'd you get my number?",   icon: '❓', style: 'objection', next: 'obj-who' },
+    ]
+  },
+
+  pitch: {
+    phase: 'pitch', badge: 'pitch',
+    title: 'The Pitch',
+    script: `We help local businesses get a <span class="hl">professional website</span> that actually brings in customers — not just a pretty page that sits there.<br><br>
+Most of our clients start seeing <span class="hl">new leads within the first few weeks</span>. We also build <span class="hl">AI automations</span> — things like automated follow-up texts, online booking systems, customer FAQ chatbots — stuff that <span class="hl">saves you real time every single day</span>.<br><br>
+Our founder is a <span class="hl">former Microsoft engineer</span> who now builds these systems specifically for Houston businesses. We typically charge between <span class="hl">$1,500 and $3,000</span> depending on what you need.<br><br>
+Can I set you up for a <span class="hl">free 20-minute call</span> with him to see what's possible for your business?`,
+    tip: '💡 Let the "AI automations" part land — pause there. Most business owners\' ears perk up at "saves you time every day." Don\'t rush.',
+    responses: [
+      { label: "Yes, I'm interested! Let's do it.",       icon: '🙌', style: 'positive',  next: 'get-info'  },
+      { label: 'Too expensive / Not in budget right now', icon: '💸', style: 'objection', next: 'obj-price'  },
+      { label: 'We already have a website',               icon: '🌐', style: 'objection', next: 'obj-web'    },
+      { label: 'Call me back later / busy right now',     icon: '📅', style: 'objection', next: 'callback'   },
+      { label: 'Not interested',                          icon: '🙅', style: 'negative',  next: 'polite-close' },
+    ]
+  },
+
+  'get-info': {
+    phase: 'close', badge: 'close',
+    title: 'Collect Their Info 🎉',
+    script: `Awesome! Let me grab your info so my colleague can reach out directly.<br><br>
+This is <span class="hl">completely no obligation</span> — just a conversation to see what's possible.`,
+    tip: '🎉 You got a yes! Take your time. Fill this out carefully — accurate info = faster close.',
+    isForm: true,
+  },
+
+  'obj-who': {
+    phase: 'opening', badge: 'objection',
+    title: 'Handling: "Who is this?"',
+    script: `Oh, of course — my apologies for not leading with that!<br><br>
+My name is <span class="hl">Stephanie</span>, I'm calling on behalf of <span class="hl">htek</span>, a web development and AI automation company right here in Houston.<br><br>
+We help local businesses get found online and bring in more customers. I was doing some research on businesses in the area and noticed yours doesn't have a strong online presence yet — and I thought you'd be a great fit for what we offer.<br><br>
+Is that something you'd be open to <span class="hl">hearing more about</span>?`,
+    tip: '💡 Stay calm and friendly. They\'re not being rude — they\'re just caught off guard. Acknowledge the confusion and pivot smoothly.',
+    responses: [
+      { label: 'Sure, tell me more',       icon: '👍', style: 'positive', next: 'pitch'       },
+      { label: 'Still not interested',     icon: '🙅', style: 'negative', next: 'polite-close' },
+    ]
+  },
+
+  'obj-price': {
+    phase: 'pitch', badge: 'objection',
+    title: 'Handling: "Too Expensive"',
+    script: `I completely understand — budget is always something to think about, and I respect that.<br><br>
+Here's what I'd say: most of our clients <span class="hl">make back their investment within 2–3 months</span> just from new customers finding them online. And we work with you on scope — there's no one-size-fits-all price.<br><br>
+My colleague can put together a <span class="hl">custom quote</span> based exactly on what you need and what you can spend. There's <span class="hl">absolutely no obligation</span> after the call.<br><br>
+Would you be open to a <span class="hl">free 20-minute conversation</span> — just to see what the numbers would look like for your specific business?`,
+    tip: '💡 Focus on ROI, not price. Stress "no obligation" — a lot of people say no to a price they haven\'t even been quoted yet.',
+    responses: [
+      { label: "That's fair — I'm open to the free call", icon: '✅', style: 'positive', next: 'get-info'     },
+      { label: 'Still not in budget, not interested',     icon: '🙅', style: 'negative', next: 'polite-close' },
+    ]
+  },
+
+  'obj-web': {
+    phase: 'pitch', badge: 'objection',
+    title: 'Handling: "We Already Have a Website"',
+    script: `That's great — a lot of businesses do!<br><br>
+Here's what we see a lot, though: most websites <span class="hl">look fine but don't actually generate leads</span>. They're not ranking on Google, they load slowly on phones, or there's no way to capture visitors who land on the site.<br><br>
+We do a <span class="hl">free website audit</span> — we check if your site shows up in local Google searches, how it performs on mobile, and whether it's actually converting visitors. <span class="hl">9 times out of 10 we find real issues</span> that are quietly costing the business new customers.<br><br>
+It's completely free, takes about 10 minutes, and there's zero obligation. Would you be open to that?`,
+    tip: '💡 Don\'t criticize their website. Be curious and helpful. Frame it as something you\'d do FOR them, not against them.',
+    responses: [
+      { label: 'Sure, a free audit sounds useful', icon: '✅', style: 'positive', next: 'get-info'     },
+      { label: "My website's fine, not interested", icon: '🙅', style: 'negative', next: 'polite-close' },
+    ]
+  },
+
+  callback: {
+    phase: 'pitch', badge: 'callback',
+    title: 'Schedule a Callback',
+    script: `Absolutely — no problem at all. I want to respect your time.<br><br>
+When would be a <span class="hl">good time for me to call back</span>? And is this the best number to reach you?`,
+    tip: '💡 Get a specific day and time — not just "next week." Specificity means they\'re actually committing to the conversation.',
+    isCallback: true,
+  },
+
+  'polite-close': {
+    phase: 'done', badge: 'close',
+    title: 'Closing the Call',
+    script: `No problem at all — I completely understand, and I really appreciate you taking the time to talk with me.<br><br>
+If things ever change, we'd love to help. I'll make a note <span class="hl">not to call again</span>.<br><br>
+Have a <span class="hl">wonderful day!</span>`,
+    tip: '💡 Always end on a high note. You never know — they might refer a friend or call back in 6 months.',
+    isDone: true,
+    doneType: 'not-interested',
+  },
+
+};
+
+// ─────────────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────────────
+let history = [];
+
+const today = new Date().toDateString();
+if (localStorage.getItem('htek-date') !== today) {
+  localStorage.setItem('htek-date',    today);
+  localStorage.setItem('htek-calls',   '0');
+  localStorage.setItem('htek-signups', '0');
+}
+let calls   = parseInt(localStorage.getItem('htek-calls')   || '0');
+let signups = parseInt(localStorage.getItem('htek-signups') || '0');
+
+function save() {
+  localStorage.setItem('htek-calls',   String(calls));
+  localStorage.setItem('htek-signups', String(signups));
+}
+
+// ─────────────────────────────────────────────
+//  RENDER
+// ─────────────────────────────────────────────
+function renderStep(id) {
+  const step = STEPS[id];
+  if (!step) return;
+
+  updateProgress(step.phase);
+
+  const BADGE = {
+    opening: '🟢 Opening', pitch: '🔵 Pitch',
+    close: '✅ Close', objection: '⚠️ Objection', callback: '📅 Callback'
+  };
+
+  let html = `<div class="card">`;
+
+  if (history.length > 1) {
+    html += `<button class="back-btn" onclick="goBack()">← Back</button>`;
+  }
+
+  html += `<div class="badge ${step.badge}">${BADGE[step.badge] || step.badge}</div>`;
+  html += `<h2>${step.title}</h2>`;
+  html += `<div class="script-box"><div class="script-label">📞 Say this</div><div class="script-text">${step.script}</div></div>`;
+
+  if (step.tip) {
+    html += `<div class="tip-box">${step.tip}</div>`;
+  }
+
+  if (step.isForm) {
+    html += buildForm();
+  } else if (step.isCallback) {
+    html += buildCallback();
+  } else if (step.isDone) {
+    html += buildDone(step.doneType);
+  } else if (step.responses) {
+    html += `<div class="resp-label">They said…</div><div class="responses">`;
+    for (const r of step.responses) {
+      html += `<button class="resp-btn ${r.style}" onclick="goTo('${r.next}')"><span class="ic">${r.icon}</span><span>${r.label}</span></button>`;
+    }
+    html += `</div>`;
+  }
+
+  html += `</div>`;
+
+  document.getElementById('card-container').innerHTML = html;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function buildForm() {
+  return `
+    <div class="form-grid">
+      <div class="fg"><label>Contact Name</label><input type="text" id="f-name" placeholder="e.g. Maria" autocomplete="name"/></div>
+      <div class="fg"><label>Business Name</label><input type="text" id="f-biz" placeholder="e.g. Maria's Tacos" /></div>
+      <div class="fg"><label>Phone Number</label><input type="tel" id="f-phone" placeholder="(713) 555-0100" autocomplete="tel"/></div>
+      <div class="fg">
+        <label>Best Time to Call</label>
+        <select id="f-time">
+          <option value="">— Select —</option>
+          <option>Morning (9am–12pm)</option>
+          <option>Early Afternoon (12pm–3pm)</option>
+          <option>Late Afternoon (3pm–6pm)</option>
+          <option>Any time works</option>
+        </select>
+      </div>
+      <div class="fg"><label>Notes (what they mentioned, concerns, etc.)</label><textarea id="f-notes" placeholder="e.g. Very interested in the AI automations. Runs a restaurant."></textarea></div>
+    </div>
+    <button class="act-btn primary" onclick="copyLead()">📋 Copy Lead Info to Clipboard</button>
+    <button class="act-btn success" onclick="markSignup()">🎉 Mark as Sign-Up (+$400 commission!)</button>
+    <hr class="divider">
+    <button class="act-btn secondary" onclick="newCall()">↺ Start Next Call</button>
+  `;
+}
+
+function buildCallback() {
+  return `
+    <div class="form-grid">
+      <div class="fg"><label>Contact Name</label><input type="text" id="cb-name" placeholder="e.g. John" /></div>
+      <div class="fg"><label>Business Name</label><input type="text" id="cb-biz" placeholder="e.g. Houston Auto Repair" /></div>
+      <div class="fg"><label>Phone Number</label><input type="tel" id="cb-phone" placeholder="(713) 555-0100" /></div>
+      <div class="fg"><label>Callback Day &amp; Time</label><input type="text" id="cb-when" placeholder="e.g. Thursday at 2pm" /></div>
+      <div class="fg"><label>Notes</label><textarea id="cb-notes" placeholder="What did they say? Why are they calling back?"></textarea></div>
+    </div>
+    <button class="act-btn primary" onclick="copyCallback()">📋 Copy Callback Info</button>
+    <hr class="divider">
+    <button class="act-btn secondary" onclick="newCall()">↺ Start Next Call</button>
+  `;
+}
+
+function buildDone(type) {
+  const good = type !== 'not-interested';
+  return `
+    <div class="done-banner ${good ? 'good' : 'bad'}">
+      <div class="icon">${good ? '🎉' : '📝'}</div>
+      <div class="msg">${
+        good
+          ? 'Awesome job! Keep the momentum going.'
+          : 'No worries — every no gets you closer to a yes. Mark it and move on!'
+      }</div>
+    </div>
+    <button class="act-btn primary" onclick="newCall()">↺ Start Next Call</button>
+  `;
+}
+
+// ─────────────────────────────────────────────
+//  NAVIGATION
+// ─────────────────────────────────────────────
+function goTo(id) {
+  history.push(id);
+  renderStep(id);
+}
+
+function goBack() {
+  if (history.length > 1) {
+    history.pop();
+    renderStep(history[history.length - 1]);
+  }
+}
+
+function newCall() {
+  calls++;
+  save();
+  history = ['opening'];
+  renderStep('opening');
+  updateStats();
+}
+
+// ─────────────────────────────────────────────
+//  PROGRESS BAR
+// ─────────────────────────────────────────────
+function updateProgress(phase) {
+  const order = ['opening', 'pitch', 'close', 'done'];
+  const idx   = order.indexOf(phase);
+  document.querySelectorAll('.prog-step').forEach((el, i) => {
+    el.classList.remove('active', 'done');
+    if      (i < idx)  el.classList.add('done');
+    else if (i === idx) el.classList.add('active');
+  });
+}
+
+// ─────────────────────────────────────────────
+//  STATS
+// ─────────────────────────────────────────────
+function updateStats() {
+  document.getElementById('commission-display').textContent = '$' + (signups * 400).toLocaleString();
+  document.getElementById('calls-display').textContent      = calls + ' call' + (calls !== 1 ? 's' : '') + ' today';
+  document.getElementById('signups-display').textContent    = signups + ' sign-up' + (signups !== 1 ? 's' : '') + (signups > 0 ? ' 🎉' : '');
+}
+
+function markSignup() {
+  signups++;
+  save();
+  updateStats();
+  showToast('🎉 +$400 — you earned it!');
+}
+
+// ─────────────────────────────────────────────
+//  CLIPBOARD
+// ─────────────────────────────────────────────
+function v(id) { return (document.getElementById(id) || {}).value || '—'; }
+
+function copyLead() {
+  const text = [
+    '🎯 NEW LEAD — htek Sales',
+    '─────────────────────────',
+    'Contact:      ' + v('f-name'),
+    'Business:     ' + v('f-biz'),
+    'Phone:        ' + v('f-phone'),
+    'Best Time:    ' + v('f-time'),
+    'Notes:        ' + v('f-notes'),
+    '─────────────────────────',
+    'Via:  Stephanie (Sales Rep)',
+    'Date: ' + new Date().toLocaleDateString('en-US', {weekday:'short',month:'short',day:'numeric',year:'numeric'}),
+  ].join('\n');
+  clip(text, '✓ Lead copied to clipboard!');
+}
+
+function copyCallback() {
+  const text = [
+    '📅 CALLBACK — htek Sales',
+    '─────────────────────────',
+    'Contact:  ' + v('cb-name'),
+    'Business: ' + v('cb-biz'),
+    'Phone:    ' + v('cb-phone'),
+    'Call at:  ' + v('cb-when'),
+    'Notes:    ' + v('cb-notes'),
+    '─────────────────────────',
+    'Via:  Stephanie (Sales Rep)',
+    'Date: ' + new Date().toLocaleDateString('en-US', {weekday:'short',month:'short',day:'numeric',year:'numeric'}),
+  ].join('\n');
+  clip(text, '✓ Callback info copied!');
+}
+
+function clip(text, msg) {
+  navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => {
+    prompt('Copy this:', text);
+  });
+}
+
+// ─────────────────────────────────────────────
+//  TOAST
+// ─────────────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// ─────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────
+history = ['opening'];
+renderStep('opening');
+updateStats();
+</script>
+</body>
+</html>
